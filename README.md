@@ -62,6 +62,16 @@ Logistic Regression was selected based on its cross-validation Macro F1 performa
 
 The model was evaluated using a held-out test dataset.
 
+## Application Screenshots
+### 1. Home Page
+<img width="1845" height="913" alt="home" src="https://github.com/user-attachments/assets/d51bb192-b28f-4c79-891a-48e9012c2d8c" />
+### 2. Loan Prediction
+<img width="1816" height="933" alt="loan prediction Result" src="https://github.com/user-attachments/assets/c52b0c9c-173e-4475-ad95-392fe6bed819" />
+### 3. SHAP Explanation
+<img width="1857" height="932" alt="shap explanation" src="https://github.com/user-attachments/assets/80e6b4f9-c3ee-49ec-997c-37ab967828cb" />
+### 4. AI Chatbot
+<img width="1873" height="888" alt="ai chatbot" src="https://github.com/user-attachments/assets/c3cc8a69-9a44-4441-a2d0-5cf33883a41a" />
+
 ## Explainable AI with SHAP
 
 SHAP (SHapley Additive exPlanations) is used to interpret individual model predictions.
