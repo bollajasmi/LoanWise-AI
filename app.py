@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 from google import genai
 from google.genai.errors import ServerError
 from streamlit_float import float_init
+from utils.database import save_prediction, get_all_predictions
 
 # Load trained model
 model = joblib.load("models/loanwise_logistic_model.pkl")
@@ -133,6 +134,18 @@ with st.form("loan_application_form"):
         approval_probability = probabilities[
             list(model.classes_).index("Y")
         ]
+        # Save prediction to PostgreSQL
+        try:
+            prediction_id = save_prediction(
+                input_data.iloc[0].to_dict(),
+                prediction,
+                round(float(approval_probability) * 100, 2)
+            )
+
+            st.success(f"Prediction saved successfully! ID: {prediction_id}")
+
+        except Exception as e:
+            st.error(f"Prediction was generated, but could not be saved: {e}")
         input_transformed = preprocessor.transform(input_data)
 
         shap_values = explainer(input_transformed)
@@ -475,5 +488,64 @@ if st.session_state.chat_open:
         "padding: 15px; border-radius: 15px; "
         "box-shadow: 0 4px 20px rgba(0,0,0,0.20);"
     )
+
+    # ==================================
+# LoanWise AI Admin Dashboard
+# ==================================
+
+st.divider()
+
+st.header("📊 LoanWise AI Dashboard")
+
+try:
+    df = get_all_predictions()
+
+    total = len(df)
+    approved = (df["prediction"] == "Approved").sum()
+    rejected = (df["prediction"] == "Rejected").sum()
+
+    approval_rate = (
+        (approved / total) * 100 if total > 0 else 0
+    )
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric("Total Applications", total)
+    col2.metric("Approved", int(approved))
+    col3.metric("Rejected", int(rejected))
+    col4.metric("Approval Rate", f"{approval_rate:.2f}%")
+
+    st.subheader("Application History")
+
+    status_filter = st.selectbox(
+        "Filter by Prediction Status",
+        ["All Applications", "Approved", "Rejected"]
+    )
+
+    if status_filter == "Approved":
+        filtered_df = df[df["prediction"] == "Approved"]
+
+    elif status_filter == "Rejected":
+        filtered_df = df[df["prediction"] == "Rejected"]
+
+    else:
+        filtered_df = df
+
+    st.dataframe(
+        filtered_df,
+        use_container_width=True,
+        hide_index=True
+    )
+    csv = filtered_df.to_csv(index=False).encode("utf-8")
+
+    st.download_button(
+        label="📥 Download Prediction History (CSV)",
+        data=csv,
+        file_name="loanwise_prediction_history.csv",
+        mime="text/csv"
+    )
+
+except Exception as e:
+    st.error(f"Unable to load dashboard: {e}")
 
 
